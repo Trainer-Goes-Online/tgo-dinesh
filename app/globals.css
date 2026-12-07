@@ -1,0 +1,121 @@
+/* ════════════════════════════════════════════════════════════════
+   TGO-DINESH · globals.css
+   PART 1 of the SDP VSL skin: the THEME token block. landing.css is
+   token-only, so the whole site re-themes from here.
+
+   THEME: Diabetes Mukkt Bharat, taken from the logo's only three solid
+   colours: green #0E6B38, saffron #F26728, black #000000. Green carries
+   the brand on light bands, saffron is the action and the accent on dark,
+   black is the dark band. Every other value is white, black or one of the
+   two brand colours mixed toward white or black. Change this block only.
+
+   Tokens live on :root so the checkout, booking, thank-you, policy and
+   footer stylesheets read the same palette. The next/font variables they
+   reference must be set on <html> by app/layout.tsx.
+================================================================ */
+
+:root {
+  /* ---- LOGO COLOURS ---- */
+  --dmb-green: #0E6B38;   --dmb-green-rgb: 14,107,56;
+  --dmb-saffron: #F26728; --dmb-saffron-rgb: 242,103,40;
+  --dmb-black: #000000;
+
+  /* ---- ACCENT ---- */
+  --brand: var(--dmb-green);  --brand-rgb: var(--dmb-green-rgb);
+  --brand-bright: var(--dmb-saffron);  --brand-bright-rgb: var(--dmb-saffron-rgb);
+  --brand-deep: var(--dmb-green);
+
+  /* ---- LIGHT NEUTRALS ---- */
+  --bg: #FFFFFF;
+  --bg-alt: color-mix(in oklab, var(--dmb-green) 4%, #FFFFFF);
+  --card: #FFFFFF;
+  --ink: var(--dmb-black);  --ink-rgb: 0,0,0;
+  --ink-soft: color-mix(in oklab, var(--dmb-black) 74%, #FFFFFF);
+  --muted: color-mix(in oklab, var(--dmb-black) 56%, #FFFFFF);
+  --border: color-mix(in oklab, var(--dmb-green) 13%, #FFFFFF);
+  --border-strong: color-mix(in oklab, var(--dmb-green) 24%, #FFFFFF);
+
+  /* ---- DARK NEUTRALS (black, warmed with the logo green) ---- */
+  --bg-dark: var(--dmb-black);
+  --bg-dark-alt: color-mix(in oklab, var(--dmb-green) 12%, var(--dmb-black));
+  --bg-dark-elev: color-mix(in oklab, var(--dmb-green) 22%, var(--dmb-black));
+  --ink-dark: #FFFFFF;
+  --ink-dark-soft: color-mix(in oklab, #FFFFFF 84%, var(--dmb-black));
+  --muted-dark: color-mix(in oklab, #FFFFFF 62%, var(--dmb-black));
+  --border-dark: color-mix(in oklab, var(--dmb-green) 26%, var(--dmb-black));
+  --border-dark-strong: color-mix(in oklab, var(--dmb-green) 42%, var(--dmb-black));
+
+  /* ---- FUNCTIONAL ---- */
+  --success: var(--dmb-green);
+  --danger: #C8283F;  --danger-rgb: 200,40,63;
+  --star: var(--dmb-saffron);
+  --gold: var(--dmb-saffron);
+
+  /* ---- TYPE: Plus Jakarta Sans throughout; levels split by weight + tracking ---- */
+  --fh: var(--font-jakarta), var(--font-jakarta-ext), 'Plus Jakarta Sans', system-ui, sans-serif;
+  --fb: var(--font-jakarta), var(--font-jakarta-ext), 'Plus Jakarta Sans', system-ui, sans-serif;
+  --fh-weight: 800;
+  --fh-weight-sub: 700;
+
+  /* ---- RADII ---- */
+  --r-sm: 8px; --r: 12px; --r-lg: 18px; --r-xl: 28px;
+
+  /* ---- ROLE ALIASES ---- */
+  --brand-soft: rgba(var(--brand-rgb), .10);
+  --brand-ring: rgba(var(--brand-rgb), .25);
+  --brand-fill: rgba(var(--brand-rgb), .08);
+  --brand-text: var(--brand-deep);
+  --leaf: var(--brand);
+  /* The button is saffron with BLACK ink: white on #F26728 is 3.1:1, black is 6.7:1. */
+  --action: var(--dmb-saffron);  --action-rgb: var(--dmb-saffron-rgb);
+  --action-bright: var(--dmb-saffron);
+  --action-deep: var(--dmb-saffron);
+  --action-fill: rgba(var(--dmb-saffron-rgb), .10);
+  --accent-word: var(--brand);
+  --accent-text-light: var(--brand-deep);
+  --accent-text-dark: var(--brand-bright);
+  --announce-chip: var(--dmb-saffron);
+  --announce-chip-ink: var(--dmb-black);
+  --cta-ink: var(--dmb-black);
+
+  /* ---- DERIVED ---- */
+  --grad-brand:     linear-gradient(135deg, color-mix(in oklab, var(--dmb-green) 70%, var(--dmb-black)), var(--dmb-green));
+  --grad-announce:  linear-gradient(90deg, color-mix(in oklab, var(--dmb-green) 78%, var(--dmb-black)), var(--dmb-green) 50%, color-mix(in oklab, var(--dmb-green) 78%, var(--dmb-black)));
+  --grad-cta:       linear-gradient(180deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 55%), linear-gradient(var(--dmb-saffron), var(--dmb-saffron));
+  --grad-urgency:   linear-gradient(135deg, var(--danger) 0%, color-mix(in oklab, var(--danger) 78%, var(--dmb-black)) 100%);
+  --grad-guarantee: linear-gradient(135deg, var(--bg-dark-alt), var(--bg-dark-elev));
+  --hero-stage:     linear-gradient(180deg, #FFFFFF 0%, color-mix(in oklab, var(--dmb-green) 6%, #FFFFFF) 100%);
+  --hero-bloom:     radial-gradient(circle, rgba(var(--dmb-saffron-rgb), .10), rgba(var(--dmb-green-rgb), .06) 40%, transparent 65%);
+  --glow-cta:       0 8px 28px rgba(var(--dmb-saffron-rgb), .34);
+  --glow-cta-hover: 0 12px 36px rgba(var(--dmb-saffron-rgb), .5);
+  --shadow-card:    0 2px 12px rgba(var(--ink-rgb), .04);
+  --shadow-card-hover: 0 8px 24px rgba(var(--brand-rgb), .14);
+  --inset-hi:       inset 0 1px 0 rgba(255,255,255,.30);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--fb);
+  line-height: 1.6;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--brand-text); text-decoration: none; }
+img { max-width: 100%; height: auto; display: block; }
+button { font-family: inherit; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
