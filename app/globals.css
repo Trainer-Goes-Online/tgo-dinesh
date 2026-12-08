@@ -19,6 +19,7 @@
   --dmb-green: #0E6B38;   --dmb-green-rgb: 14,107,56;
   --dmb-saffron: #F26728; --dmb-saffron-rgb: 242,103,40;
   --dmb-black: #000000;
+  --dmb-navy: #06038D; /* Ashoka Chakra navy, the top bar only */
 
   /* ---- ACCENT ---- */
   --brand: var(--dmb-green);  --brand-rgb: var(--dmb-green-rgb);
@@ -80,7 +81,7 @@
 
   /* ---- DERIVED ---- */
   --grad-brand:     linear-gradient(135deg, color-mix(in oklab, var(--dmb-green) 70%, var(--dmb-black)), var(--dmb-green));
-  --grad-announce:  linear-gradient(90deg, color-mix(in oklab, var(--dmb-saffron) 85%, var(--dmb-black)), var(--dmb-saffron) 50%, color-mix(in oklab, var(--dmb-saffron) 85%, var(--dmb-black)));
+  --grad-announce:  linear-gradient(90deg, var(--dmb-saffron), #FFFFFF 50%, var(--dmb-green));
   --grad-cta:       linear-gradient(180deg, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 55%), linear-gradient(var(--dmb-saffron), var(--dmb-saffron));
   --grad-urgency:   linear-gradient(135deg, var(--danger) 0%, color-mix(in oklab, var(--danger) 78%, var(--dmb-black)) 100%);
   --grad-guarantee: linear-gradient(135deg, var(--bg-dark-alt), var(--bg-dark-elev));
