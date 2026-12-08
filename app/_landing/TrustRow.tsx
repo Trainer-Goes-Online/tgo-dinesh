@@ -4,13 +4,19 @@ import { StarIcon } from './icons';
 /**
  * BEAT 0b · trust row (§12, hairline chip row): "[Photos] ★★★★★ 5.0 Review".
  *
- * AVATARS: real clients only, 96px square face crops from the video
- * testimonial posters (Sushma, Nadeem, Bhavesh: the only unblurred faces;
- * the before/afters are face-blurred).
+ * AVATARS: 01-03 are client face crops from the video testimonial posters
+ * (Sushma, Nadeem, Bhavesh). 04-05 are Unsplash stock (Atul, 2026-12-08):
+ * unsplash.com/photos/NTMePVo_Z_I and unsplash.com/photos/zXR0fNWHDDQ.
  */
 const LOGO = { src: '/brand/dmb-logo.webp', w: 640, h: 533 };
 
-const AVATARS: string[] = ['/avatars/av-01.webp', '/avatars/av-02.webp', '/avatars/av-03.webp'];
+const AVATARS: string[] = [
+  '/avatars/av-01.webp',
+  '/avatars/av-02.webp',
+  '/avatars/av-03.webp',
+  '/avatars/av-04.webp',
+  '/avatars/av-05.webp',
+];
 
 export function TrustRow() {
   return (

@@ -1028,7 +1028,7 @@
   .sdp-announce-label { font-size: 15px; letter-spacing: .05em; line-height: 1.2; }
   .sdp-announce-name { display: block; }
   .sdp-trust-strip { gap: 8px 12px; padding: 9px 12px; }
-  .sdp-trust-avatar { width: 28px; height: 28px; flex: 0 0 28px; margin-left: -5px; }
+  .sdp-trust-avatar { width: 28px; height: 28px; flex: 0 0 28px; margin-left: -8px; }
   .sdp-trust-item { font-size: 12px; }
   .sdp-trust-sep { display: none; }
   /* Phone: logo pinned to the left edge (moved out of the hero). The trust
