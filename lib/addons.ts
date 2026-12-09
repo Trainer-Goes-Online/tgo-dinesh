@@ -79,4 +79,4 @@ export function bundleName(baseName: string, ids: AddonId[]): string {
 export const inr = (rupees: number) => `₹${rupees.toLocaleString('en-IN')}`;
 
 /** "TAP TO ADD FOR ₹497 MORE", built here so the card and the summary cannot disagree. */
-export const addonCta = (a: Addon) => `Tap to add for ${inr(a.rupees)} more`;
+export const addonCta = (a: Addon) => `Yes, add all 4 guides for ${inr(a.rupees)} (one-time)`;

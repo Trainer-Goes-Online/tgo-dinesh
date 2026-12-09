@@ -51,7 +51,7 @@ export async function POST(req: Request) {
   const country = truncate(body.country, 2).trim().toLowerCase() || 'in';
   const occupation = truncate(body.occupation, 32).trim();
 
-  if (!firstName || !lastName || !email || !phone || !city) {
+  if (!firstName || !lastName || !email || !phone) {
     return NextResponse.json({ ok: false, reason: 'missing-fields' }, { status: 400 });
   }
 

@@ -17,7 +17,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { feeLabel, site } from '@/lib/site';
 import { LEGAL } from '@/lib/legal';
-import { GUARANTEE_NAME, OFFER_PENDING, START_COVERS, START_SCOPE, START_TITLE, START_WITH } from '@/lib/offer';
+import { OFFER_PENDING, START_COVERS, START_TITLE } from '@/lib/offer';
 import { ADDONS, addonCta, addonsTotalRupees, inr, type AddonId } from '@/lib/addons';
 import { collectSignals } from '@/lib/client-signals';
 import { trackAddToCart, trackBeginCheckout, trackInitiateCheckout } from '@/lib/track';
@@ -25,12 +25,10 @@ import { asset } from '@/app/_landing/asset-version';
 import { SiteFooter } from '@/components/shared/SiteFooter';
 import { PaymentLogos } from '@/components/shared/PaymentLogos';
 import {
-  AlertIcon,
   ArrowRightIcon,
   CardIcon,
   CheckIcon,
   LockIcon,
-  ShieldCheckIcon,
   StarIcon,
 } from '@/components/shared/icons';
 
@@ -41,10 +39,18 @@ declare global {
 }
 
 // Side-profile crop from the event photo until a portrait is supplied.
-const PHOTO_SRC = '/dinesh/dinesh-chip.webp';
+const PHOTO_SRC = '/dinesh/dinesh-headshot.webp';
 
 /** Razorpay renders `image` in its own iframe, so it must be an absolute url. */
 const SQUARE_LOGO = '/brand/dmb-square.png';
+
+/* Short titles over the client's verbatim lines from lib/offer.ts. */
+const INCLUDED: { n: string; t: string; d: string }[] = [
+  { n: '01', t: 'Your health history', d: START_COVERS[0] },
+  { n: '02', t: 'What needs attention', d: START_COVERS[1] },
+  { n: '03', t: 'Your 90-day fit', d: START_COVERS[2] },
+  { n: '04', t: 'Your next steps, before you decide', d: START_COVERS[3] },
+];
 
 const RZP_SDK = 'https://checkout.razorpay.com/v1/checkout.js';
 
@@ -93,7 +99,6 @@ type Fields = {
   firstName: string;
   lastName: string;
   email: string;
-  city: string;
   country: string;
   phone: string;
 };
@@ -103,20 +108,30 @@ export default function CheckoutPage() {
     firstName: '',
     lastName: '',
     email: '',
-    city: '',
     country: 'in',
     phone: '',
   });
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState('');
-  const [ack, setAck] = useState(false);
   const [addons, setAddons] = useState<AddonId[]>([]);
   const toggleAddon = (id: AddonId) =>
     setAddons((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
   /* Display only. create-order prices the basket from the ids. */
   const totalRupees = site.feeInr + addonsTotalRupees(addons);
   const totalLabel = inr(totalRupees);
+
+  /* The sticky button shows only while the inline one is off screen, so the
+     page never shows two copies of the same CTA at once. */
+  const ctaRef = useRef<HTMLButtonElement | null>(null);
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const el = ctaRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   /* The only Meta event a direct arrival gets. Ref-guarded against StrictMode. */
   const arrived = useRef(false);
@@ -133,12 +148,11 @@ export default function CheckoutPage() {
       firstName: f.firstName.trim().length > 1,
       lastName: f.lastName.trim().length > 0,
       email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()),
-      city: f.city.trim().length > 1,
       /* Subscriber number only, the dial code comes from the picker. */
       phone: f.country === 'in' ? digits.length === 10 : digits.length >= 7 && digits.length <= 12,
     };
   }, [f]);
-  const valid = v.firstName && v.lastName && v.email && v.city && v.phone;
+  const valid = v.firstName && v.lastName && v.email && v.phone;
 
   const dial = COUNTRIES.find((c) => c.iso === f.country)?.dial ?? '+91';
   const e164 = `${dial}${f.phone}`.replace(/\D/g, '');
@@ -147,7 +161,7 @@ export default function CheckoutPage() {
     e.preventDefault();
     setTouched(true);
     setFailed('');
-    if (!valid || !ack || busy) return;
+    if (!valid || busy) return;
     setBusy(true);
 
     trackInitiateCheckout({
@@ -155,7 +169,6 @@ export default function CheckoutPage() {
       phone: e164,
       firstName: f.firstName.trim(),
       lastName: f.lastName.trim(),
-      city: f.city.trim(),
       country: f.country,
     }, totalRupees);
 
@@ -171,7 +184,6 @@ export default function CheckoutPage() {
           lastName: f.lastName.trim(),
           email: f.email.trim(),
           phone: e164,
-          city: f.city.trim(),
           country: f.country,
           dialCode: dial,
           addons,
@@ -221,31 +233,22 @@ export default function CheckoutPage() {
 
   return (
     <div className="sm-pay">
-      <div className="checkout-announce" role="region" aria-label="Checkout trust">
-        <span className="checkout-announce-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <rect x="3" y="11" width="18" height="11" rx="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
-          Secure Checkout
+      <nav className="pay-steps" aria-label="Booking progress">
+        <span className="pay-step is-on">
+          <span className="pay-step-n">1</span>
+          Confirm your call
         </span>
-        <span className="checkout-announce-dot" aria-hidden />
-        <span className="checkout-announce-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <path d="M12 2l8 3v7c0 4.97-3.35 9.26-8 10-4.65-.74-8-5.03-8-10V5l8-3z" />
-            <polyline points="9 12 11 14 15 10" />
-          </svg>
-          {GUARANTEE_NAME}
+        <span className="pay-step-rail" aria-hidden />
+        <span className="pay-step">
+          <span className="pay-step-n">2</span>
+          Pick your time
         </span>
-        <span className="checkout-announce-dot" aria-hidden />
-        <span className="checkout-announce-item">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-            <rect x="3" y="3" width="18" height="18" rx="2" />
-            <path d="M9 12l2 2 4-4" />
-          </svg>
-          Razorpay Verified · 256-bit SSL
+        <span className="pay-step-rail" aria-hidden />
+        <span className="pay-step">
+          <span className="pay-step-n">3</span>
+          Call booked
         </span>
-      </div>
+      </nav>
 
       <section className="pay-body">
         <div className="wrap">
@@ -261,38 +264,11 @@ export default function CheckoutPage() {
             </div>
           )}
 
-          <div className="pay-mast">
-            <span className="pay-pill">
-              <ShieldCheckIcon size={13} />
-              {GUARANTEE_NAME}
-            </span>
-            <h1>
-              Get your <em>plan</em> started
-            </h1>
-            <p className="pay-deck">
-              Your details are used to arrange your consultation and send your receipt.
-            </p>
-          </div>
-
           <div className="pay-grid">
-            {/* id is load-bearing: the mobile docked bar submits this form by `form="pay-form"`. */}
+            {/* id is load-bearing: the sticky bar submits this form by `form="pay-form"`. */}
             <form id="pay-form" className="pay-card" onSubmit={startPayment} noValidate>
               <p className="pay-eyebrow">YOUR DETAILS</p>
-              <h2>Where should we reach you?</h2>
-              <p className="pay-hint">We use these to arrange your call and send your receipt.</p>
-
-              <div className="pay-note" role="note">
-                <span className="pay-note-chip" aria-hidden>
-                  <AlertIcon size={13} />
-                </span>
-                <p>
-                  <strong>Important: please don&rsquo;t close this page after paying.</strong> The
-                  moment your payment succeeds, please wait up to <strong>10 seconds</strong>{' '}
-                  without closing or refreshing this tab. You&rsquo;ll then be taken automatically
-                  to the calendar to <strong>pick your preferred date and time</strong>.{' '}
-                  <strong>Leaving early may stop your booking from being completed.</strong>
-                </p>
-              </div>
+              <p className="pay-hint">Your booking confirmation is sent here.</p>
 
               <div className="pay-fields">
                 <div className="pay-two">
@@ -324,17 +300,6 @@ export default function CheckoutPage() {
                   value={f.email}
                   onChange={(x) => setF((s) => ({ ...s, email: x }))}
                   bad={touched && !v.email}
-                  note="Your receipt and booking details go here."
-                />
-
-                <Field
-                  label="Town / City"
-                  type="text"
-                  autoComplete="address-level2"
-                  placeholder="Your town or city"
-                  value={f.city}
-                  onChange={(x) => setF((s) => ({ ...s, city: x }))}
-                  bad={touched && !v.city}
                 />
 
                 <label>
@@ -362,7 +327,6 @@ export default function CheckoutPage() {
                       aria-invalid={(touched && !v.phone) || undefined}
                     />
                   </div>
-                  <span className="f-note">We will contact you on this number.</span>
                 </label>
               </div>
 
@@ -393,34 +357,14 @@ export default function CheckoutPage() {
                     </ul>
                     <label className="pay-addon-toggle">
                       <input type="checkbox" checked={on} onChange={() => toggleAddon(a.id)} />
-                      <span>{addonCta(a)}</span>
+                      <span>{on ? `Added to your order · ${inr(a.rupees)}` : addonCta(a)}</span>
                     </label>
                   </div>
                 );
               })}
 
-              <label className="pay-ack">
-                <input
-                  type="checkbox"
-                  checked={ack}
-                  onChange={(e) => setAck(e.target.checked)}
-                  aria-invalid={(touched && !ack) || undefined}
-                />
-                <span>
-                  I understand that after payment, I&rsquo;ll wait up to <strong>10 seconds</strong>{' '}
-                  for the booking page to open, then pick my preferred date and time.
-                </span>
-              </label>
-
               {touched && !valid && (
-                <p className="pay-error">
-                  Please add your name, a working email, your city and a valid number.
-                </p>
-              )}
-              {touched && valid && !ack && (
-                <p className="pay-error">
-                  Please tick the box above so we know to expect you on the booking page.
-                </p>
+                <p className="pay-error">Please add your name, a working email and a valid number.</p>
               )}
               {failed && <p className="pay-error">{failed}</p>}
 
@@ -428,34 +372,40 @@ export default function CheckoutPage() {
                 Book Your Call Only If You Believe You Can Reverse Type 2 Diabetes.
               </p>
 
-              <button type="submit" className="pay-cta" disabled={busy}>
-                {busy ? <span>Taking you to payment</span> : <CtaLabel total={totalLabel} />}
+              {/* Razorpay's handler is what opens the calendar, so a buyer who
+                  closes the tab on "success" is paid with no slot. */}
+              <p className="pay-wait">
+                <ClockIcon />
+                <span>After paying, stay on this page. Your calendar opens within 10 seconds.</span>
+              </p>
+
+              <button type="submit" className="pay-cta" disabled={busy} ref={ctaRef}>
+                {busy ? <span>Opening payment</span> : <CtaLabel total={totalLabel} />}
                 <span className="arrow" aria-hidden>
                   <ArrowRightIcon size={13} />
                 </span>
               </button>
 
-              <div className="pay-points">
-                <span>
+              <ul className="pay-points">
+                <li>
                   <LockIcon />
-                  Razorpay Secured
-                </span>
-                <span className="sep" aria-hidden>
-                  &middot;
-                </span>
-                <span>SSL Encrypted</span>
-                <span className="sep" aria-hidden>
-                  &middot;
-                </span>
-                <span>
-                  <Link href="/refund">Refund policy</Link>
-                </span>
-              </div>
+                  Secure Razorpay checkout
+                </li>
+                <li>
+                  <CardIcon />
+                  UPI, cards, netbanking
+                </li>
+                <li>
+                  <CheckIcon size={12} />
+                  Full refund if not accepted
+                </li>
+              </ul>
 
               <p className="pay-privacy">
                 Your personal data is used to process this payment, to arrange your booking, and
                 for the purposes described in our <Link href="/privacy">privacy policy</Link>.
-                Your health information is handled under the same policy.
+                Your health information is handled under the same policy. See our{' '}
+                <Link href="/refund">refund policy</Link>.
               </p>
 
               <div className="pay-methods">
@@ -465,25 +415,30 @@ export default function CheckoutPage() {
             </form>
 
             <div className="pay-sum-col">
-              <OrderSummary addons={addons} totalLabel={totalLabel} />
+              <WhoPanel addons={addons} totalLabel={totalLabel} />
             </div>
           </div>
+
+          <p className="pay-back">
+            <Link href="/">Back to the page</Link>
+          </p>
         </div>
       </section>
 
-      <div className="pay-stuck" aria-hidden={busy ? true : undefined}>
-        <div className="pay-stuck-inner">
-          <span className="pay-stuck-fig">
-            <span className="pay-stuck-cap">Total due today</span>
-            <strong>{totalLabel}</strong>
+      {/* Phones only, and only while the inline button is off screen. */}
+      <div className={`pay-stuck${stuck ? ' is-on' : ''}`} aria-hidden={!stuck}>
+        <button
+          type="submit"
+          form="pay-form"
+          className="pay-stuck-go"
+          disabled={busy}
+          tabIndex={stuck ? 0 : -1}
+        >
+          {busy ? <span>Opening payment</span> : <CtaLabel total={totalLabel} />}
+          <span className="arrow" aria-hidden>
+            <ArrowRightIcon size={12} />
           </span>
-          <button type="submit" form="pay-form" className="pay-stuck-go" disabled={busy}>
-            {busy ? <span>Taking you to payment</span> : <CtaLabel total={totalLabel} />}
-            <span className="arrow" aria-hidden>
-              <ArrowRightIcon size={12} />
-            </span>
-          </button>
-        </div>
+        </button>
       </div>
 
       <SiteFooter />
@@ -502,81 +457,128 @@ function readToken(name: string, fallback: string): string {
   }
 }
 
-/** One label for the pay button and the docked bar. No list price, so one line; the total is the basket. */
+/** One label for the pay button and the sticky bar; the total is the basket. */
 function CtaLabel({ total }: { total: string }) {
-  return <span>Book My Consultation Now - {total}</span>;
+  return <span>Pay {total} &amp; Pick My Slot</span>;
 }
 
-function OrderSummary({ addons, totalLabel }: { addons: AddonId[]; totalLabel: string }) {
+/**
+ * Who the call is with, and what the fee covers. On a phone it sits above the
+ * form with the list collapsed; from 1000px it is the sticky right column with
+ * the list open and the running total under it.
+ */
+function WhoPanel({ addons, totalLabel }: { addons: AddonId[]; totalLabel: string }) {
   return (
-    <div className="sum">
-      <p className="pay-eyebrow">ORDER SUMMARY</p>
-      <h2 className="sum-title">What you are paying for</h2>
-
-      <div className="sum-lead">
-        {PHOTO_SRC ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="sum-lead-chip" src={asset(PHOTO_SRC)} alt="" aria-hidden width={52} height={52} />
-        ) : (
-          <span className="sum-lead-chip sum-lead-ph" aria-hidden>
-            DV
-          </span>
-        )}
-        <span className="sum-lead-body">
-          <b>{START_TITLE}</b>
-          <span>{START_WITH}</span>
-        </span>
-        <span className="sum-lead-price">{feeLabel}</span>
-      </div>
-
-      {ADDONS.filter((a) => addons.includes(a.id)).map((a) => (
-        <div key={a.id} className="sum-addon">
-          <span className="sum-addon-body">
-            <b>{a.title}</b>
-            <span>{a.kicker}</span>
-          </span>
-          <span className="sum-lead-price">{inr(a.rupees)}</span>
+    <div className="who">
+      <header className="who-card">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="who-photo" src={asset(PHOTO_SRC)} alt="Dinesh Vernekar" width={84} height={84} />
+        <div className="who-body">
+          <span className="who-eyebrow">Your consultation is with</span>
+          <h1 className="who-name">Dinesh Vernekar</h1>
+          <p className="who-role">Sports &amp; Clinical Nutritionist · 10+ years</p>
+          <p className="who-cred">
+            Guided <strong>5,000+</strong> clients with <strong>Type 2 Diabetes</strong>,{' '}
+            <strong>excess weight</strong> and <strong>high blood pressure</strong>, across India,
+            the USA, UK, Australia and Sweden.
+          </p>
         </div>
-      ))}
+      </header>
 
-      <div className="sum-details">
-        <p className="sum-sub">WHAT IS INCLUDED</p>
-        {START_COVERS.length > 0 ? (
-          <ul className="sum-covers">
-            {START_COVERS.map((c) => (
-              <li key={c}>
-                <span className="ck" aria-hidden>
-                  <CheckIcon size={10} />
-                </span>
-                <span>{c}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="sum-todo">[TODO: the line items this {feeLabel} includes]</p>
-        )}
-      </div>
+      <Included />
 
-      <div className="sum-rule" />
-
-      <div className="sum-total">
-        <span className="sum-total-label">Total</span>
-        <span className="sum-total-fig">{totalLabel}</span>
-      </div>
-
-      <div className="sum-method">
-        <CardIcon />
-        <span>
-          <b>UPI &middot; Cards &middot; NetBanking</b>
-          <span>Paid securely through Razorpay.</span>
-        </span>
-      </div>
-
-      <div className="sum-scope">
-        <b>What this {feeLabel} covers</b>
-        <p>{START_SCOPE}</p>
+      <div className="who-desk">
+        {ADDONS.filter((a) => addons.includes(a.id)).map((a) => (
+          <div key={a.id} className="sum-addon">
+            <span className="sum-addon-body">
+              <b>{a.title}</b>
+              <span>{a.kicker}</span>
+            </span>
+            <span className="sum-lead-price">{inr(a.rupees)}</span>
+          </div>
+        ))}
+        <div className="sum-total">
+          <span className="sum-total-label">Total</span>
+          <span className="sum-total-fig">{totalLabel}</span>
+        </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * <details> hides its children through UA behaviour CSS cannot reliably
+ * override, so `open` is driven from a media query: closed on a phone, open
+ * and not clickable from 1000px.
+ */
+function Included() {
+  const [open, setOpen] = useState(false);
+  const [locked, setLocked] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1000px)');
+    const apply = () => {
+      setLocked(mq.matches);
+      setOpen(mq.matches);
+    };
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, []);
+
+  return (
+    <details className={`inc${locked ? ' is-locked' : ''}`} open={open}>
+      <summary
+        className="inc-sum"
+        onClick={(e) => {
+          e.preventDefault();
+          if (!locked) setOpen((o) => !o);
+        }}
+      >
+        <span>What&rsquo;s included in your {feeLabel} consultation</span>
+        <svg
+          className="inc-chev"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </summary>
+      <ol className="inc-list">
+        {INCLUDED.map((i) => (
+          <li key={i.n}>
+            <span className="inc-n">{i.n}</span>
+            <span>
+              <b>{i.t}</b>
+              <span>{i.d}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg
+      className="pay-wait-ic"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5V12l3 2" />
+    </svg>
   );
 }
 
