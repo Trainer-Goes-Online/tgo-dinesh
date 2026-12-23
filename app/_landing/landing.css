@@ -600,8 +600,14 @@
 .sdp-proof { padding: 80px 0; position: relative; overflow: hidden; }
 
 .sdp-root .sdp-vt-list {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+  /* Flex, not grid, so a short last row sits centred (5 videos in rows of 3). */
+  --vt-cols: 3; --vt-gap: 22px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: var(--vt-gap);
   width: 100%; max-width: 900px; margin: 0 auto;
+}
+.sdp-root .sdp-vt-list > .sdp-vt {
+  flex: 0 0 calc((100% - (var(--vt-cols) - 1) * var(--vt-gap)) / var(--vt-cols));
+  min-width: 0;
 }
 .sdp-vt {
   border-radius: var(--r-lg); overflow: hidden;
@@ -1001,7 +1007,7 @@
 }
 
 @media (max-width: 768px) {
-  .sdp-root .sdp-vt-list { grid-template-columns: repeat(2, 1fr); max-width: 640px; }
+  .sdp-root .sdp-vt-list { --vt-cols: 2; max-width: 640px; }
   .sdp-who, .sdp-proof, .sdp-wa,
   .sdp-coach, .sdp-prog, .sdp-guar, .sdp-faq { padding: 56px 0; }
   .sdp-finale { padding: 72px 0 36px; }
@@ -1084,7 +1090,7 @@
   .sdp-wa .sdp-proof-cta { margin-top: 32px; }
   .sdp-br-desk { display: none; }
 
-  .sdp-root .sdp-vt-list { grid-template-columns: 1fr; max-width: 280px; gap: 18px; }
+  .sdp-root .sdp-vt-list { --vt-cols: 1; --vt-gap: 18px; max-width: 280px; }
   .sdp-story { width: min(300px, 82vw); margin-right: 12px; padding: 22px 18px 18px; }
   .sdp-root .sdp-story-name { font-size: 20px; }
   .sdp-root .sdp-story-text { font-size: 13px; }

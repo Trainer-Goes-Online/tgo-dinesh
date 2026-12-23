@@ -41,7 +41,7 @@ All four Drive folders are mirrored in `assets-source/drive/` (gitignored); ship
 - [x] Reports 1 to 8: `public/reports/report-01..08.webp` (client's own before/after collages; report 2 is portrait).
 - [x] Media: 3 distinct features (Sakal, Indian Express, Marathi "Fitness Funda"); the Drive's 4th file is a second crop of the Indian Express page. Row is 3-up.
 - [x] Coach photo + checkout chip: no solo portrait in Drive, so `public/dinesh/dinesh-stage.webp` (speaking at an event) and a side-profile crop `dinesh-chip.webp`. Swap when a portrait arrives.
-- [x] Video testimonials: all 6 on Vimeo, wired in `Stories.tsx` (Anil, Sushma, Seema, Nadeem, Deepak, Bhavesh), posters = Vimeo thumbnails in `public/video-testimonials/`.
+- [x] Video testimonials: 5 on Vimeo, wired in `Stories.tsx` (Anil's removed; Sushma, Seema, Nadeem, Deepak, Bhavesh), posters = Vimeo thumbnails in `public/video-testimonials/`.
 - [x] `TrustRow.tsx` `AVATARS`: 3 face crops (Sushma, Nadeem, Bhavesh) from the video posters, the only unblurred faces.
 
 ## 6 · Copy / build flags (not edited, for Atul)

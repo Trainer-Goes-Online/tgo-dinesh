@@ -8,7 +8,8 @@ import { SectionMasthead } from './SectionMasthead';
  * BEATS 3 / 4 · proof A: their stories (LIGHT-ALT).
  *
  * Two forms, as the copy separates them:
- *  · six video testimonials (Atul supplied six against the copy's four):
+ *  · five video testimonials (Atul supplied six against the copy's four;
+ *    Anil's was removed):
  *    two per row on desktop, one below the other on phones. Posters are the
  *    Vimeo thumbnails.
  *  · the named written stories, moving left to right. Each is a paragraph,
@@ -31,7 +32,6 @@ const VIDEOS: Testimonial[] = [
   vt('Nadeem', '1251593678'),
   vt('Sushma', '1251593800'),
   vt('Seema', '1251593732'),
-  vt('Anil', '1251593679'),
   vt('Deepak', '1251593677'),
 ];
 const VIDEO_RATIO = '9 / 16';
