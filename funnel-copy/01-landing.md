@@ -3,13 +3,10 @@
 FOR INDIANS WITH TYPE 2 DIABETES & EXCESS WEIGHT 
 Insert small logo of Diabetes MUKKT BHARAT
 DIABETES MUKKT BHARAT
-Lose 5–15 Kgs,
-Lower Your HbA1c By Up To 40%
-& Reduce Medication Dependency
+Reduce Medication Dependency
+Lower Your HbA1c By Up To 40% &
+Lose 5–15 Kgs
 In 90 days
-Without Being Put On A Diet Of Salads, Diet Powders & Bland Food
-Through a 90-day personalised nutrition programme designed to help Indians take 
-control of diabetes, regain their health & create results that last.
 Dinesh has guided 5,000+ clients across India, USA, UK, Australia & Sweden, 
 including those dealing with concerns such as:
 
