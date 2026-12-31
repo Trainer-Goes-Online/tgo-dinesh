@@ -31,9 +31,9 @@ const jakartaExt = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Diabetes Mukkt Bharat: Lose 5–15 Kgs, Lower Your HbA1c By Up To 40% & Reduce Medication Dependency In 90 days',
+  title: 'Diabetes Mukkt Bharat: Reduce Medication Dependency, Lower Your HbA1c By Up To 40% & Lose 5–15 Kgs In 90 days',
   description:
-    'Through a 90-day personalised nutrition programme designed to help Indians take control of diabetes, regain their health & create results that last.',
+    'Reduce medication dependency, lower your HbA1c by up to 40% & lose 5–15 kgs in 90 days. Dinesh has guided 5,000+ clients across India, USA, UK, Australia & Sweden.',
   /* Pre-launch: the client facts and legal pages are not signed off. */
   robots: { index: false, follow: false },
 };

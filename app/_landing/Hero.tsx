@@ -45,13 +45,13 @@ export function Hero() {
         </div>
 
         <h1 className="sdp-h1" data-sdp-reveal style={d('.06s')}>
-          <span className="sdp-h1-l1">
-            Lose <em>5–15 Kgs</em>,
-          </span>
+          <span className="sdp-h1-l1">Reduce <b className="hl-g">Medication Dependency</b></span>
           <span className="sdp-h1-l1">
             Lower Your <b className="hl-g">HbA1c</b> By <em>Up To 40%</em> &amp;
           </span>
-          <span className="sdp-h1-l1">Reduce <b className="hl-g">Medication Dependency</b></span>
+          <span className="sdp-h1-l1">
+            Lose <em>5–15 Kgs</em>
+          </span>
           <span className="sdp-h1-l1 sdp-h1-time">
             <span className="sdp-time-stamp">
               <CalendarIcon size={28} />
@@ -60,13 +60,7 @@ export function Hero() {
               </span>
             </span>
           </span>
-          <span className="sdp-h1-l2">Without Being Put On A Diet Of Salads, Diet Powders &amp; Bland Food</span>
         </h1>
-
-        <p className="sdp-hero-sub" data-sdp-reveal style={d('.12s')}>
-          Through a <strong>90-day personalised nutrition programme</strong> designed to help Indians take
-          control of diabetes, regain their health &amp; create results that last.
-        </p>
 
         <p className="sdp-hero-lead" data-sdp-reveal style={d('.15s')}>
           <strong>Dinesh has guided 5,000+ clients across India, USA, UK, Australia &amp; Sweden</strong>,
